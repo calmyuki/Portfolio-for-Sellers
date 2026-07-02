@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katana Glass Shatter Screen</title>
+    <meta name="description" content="Cinematic katana glass shatter loading experience">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script>
+      // --- Frontend Security Measures ---
+      
+      // 1. Disable Right Click
+      document.addEventListener('contextmenu', event => event.preventDefault());
+      
+      // 2. Disable Keyboard Shortcuts (F12, Ctrl+Shift+I, Ctrl+U, etc.)
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === 'F12' || 
+          (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+          (e.ctrlKey && e.key === 'U') ||
+          (e.metaKey && e.altKey && (e.key === 'i' || e.key === 'j' || e.key === 'u'))
+        ) {
+          e.preventDefault();
+          return false;
+        }
+      });
+
+      // 3. DevTools Trap (Freezes browser if DevTools is force-opened)
+      setInterval(function() {
+        (function() {
+          return false;
+        }['constructor']('debugger')());
+      }, 1000);
+    </script>
+  </head>
+  <body>
+    
+    <!-- ====== MAIN WEBSITE ====== -->
+    <div id="app">
+      <!-- Canvas Container removed from here -->
+      <nav class="liquid-navbar">
+        <div class="nav-noise"></div>
+        <div class="nav-border"></div>
+        <div class="nav-inner">
+          <div class="nav-logo">
+            <span class="status-dot"></span>
+            Superior
+          </div>
+          <ul class="nav-links">
+            <li class="nav-item"><a href="#" id="nav-home">Home</a></li>
+            <li class="nav-item"><a href="#" id="nav-about">About</a></li>
+            <li class="nav-item"><a href="#" id="nav-showcase">Showcase</a></li>
+            <li class="nav-item"><a href="#" id="nav-contact">Contact</a></li>
+          </ul>
+          <a class="nav-cat-btn">
+            <img src="/cat.svg" alt="Animated Black Cat" class="cat-svg">
+          </a>
+        </div>
+      </nav>
+
+      <div class="app-content">
+        <!-- Hero Section -->
+        <div id="hero" class="hero-section">
+          
+          <!-- Background Katana Canvas (starts above everything) -->
+          <div id="bg-canvas-container" style="position: absolute; inset: 0; z-index: 10000; pointer-events: none;"></div>
+
+          <!-- ====== LOADING OVERLAY ====== -->
+          <div id="loading-overlay" style="position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+            <!-- Rotated container to make a perfect diagonal split -->
+            <div id="slash-container" style="position: absolute; width: 300vw; height: 300vh; display: flex; flex-direction: column; transform: rotate(45deg);">
+              <div id="loading-top" style="flex: 1; background: #050505;"></div>
+              <div id="loading-bottom" style="flex: 1; background: #050505;"></div>
+            </div>
+            <!-- Glowing Cut Line -->
+            <div id="cut-container" style="position: absolute; top: 50%; left: 50%; width: 300vw; height: 3px; transform: translate(-50%, -50%) rotate(45deg); overflow: visible;">
+              <div id="loading-cut" style="width: 100%; height: 100%; background: #fff; box-shadow: 0 0 20px #fff, 0 0 40px rgba(255,255,255,0.8), 0 0 60px rgba(255,255,255,0.6), 0 0 80px rgba(255,255,255,0.4); transform: translateX(-100%);"></div>
+            </div>
+          </div>
+
+          <div class="hero-badge">
+            <span class="badge-dot"></span>
+            <span class="badge-text">Available For Work</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-line">SUPERIOR</span>
+          </h1>
+          <div class="hero-roles">
+            <span class="role">DEVELOPER</span>
+            <span class="role-dot"></span>
+            <span class="role">BUILDER</span>
+            <span class="role-dot"></span>
+            <span class="role">CREATOR</span>
+          </div>
+          <p class="hero-subtitle">
+            Crafting immersive digital experiences and high-performance applications.
+          </p>
+          
+          <div class="hero-actions">
+            <button class="primary-btn">
+              <span class="btn-bg"></span>
+              <span class="btn-text">View Projects</span>
+              <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-val">5+</span>
+                <span class="stat-label">Years Exp</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-val">50+</span>
+                <span class="stat-label">Projects</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About Section -->
+        <div id="about" class="about-section">
+          <div class="about-premium-container">
+            
+            <div class="about-left">
+              <div class="premium-avatar-box">
+                <img src="/superior_pic.png" alt="Avatar" class="premium-avatar">
+                <div class="avatar-glow"></div>
+              </div>
+              <h2 class="premium-title">SUPERIOR</h2>
+            </div>
+            
+            <div class="about-right">
+              <div class="premium-bio-card">
+                <h3 class="bio-label">ABOUT ME</h3>
+                <p class="premium-text">
+                  Greetings. I am a multifaceted developer driven by a relentless pursuit of technical excellence. I architect robust systems and forge immersive digital experiences, wielding code with absolute precision to transform complex challenges into elegant solutions.
+                </p>
+                <div class="premium-skills">
+                  <span class="p-skill">Full Stack Web</span>
+                  <span class="p-skill">Game Creator</span>
+                  <span class="p-skill">App Dev</span>
+                  <span class="p-skill">Python Systems</span>
+                  <span class="p-skill">Minecraft Modder</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div id="projects" class="projects-section">
+          <div class="projects-container">
+            <h2 class="section-title">SELECTED WORKS</h2>
+            <div class="projects-grid">
+              
+              <!-- Project 1 -->
+              <div class="project-card">
+                <div class="project-image-box">
+                  <img src="/Mellow_ai_pic.png" alt="Mellow AI" class="project-image">
+                </div>
+                <div class="project-info">
+                  <h3 class="project-name">MELLOW AI</h3>
+                  <p class="project-desc">An advanced AI chat bot designed for Discord servers.</p>
+                  <div class="project-tech">
+                    <span>AI</span>
+                    <span>Python</span>
+                  </div>
+                  <div class="project-action">
+                    <a href="https://discord.com" target="_blank" class="project-btn">
+                      <span>Visit</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Project 2 -->
+              <div class="project-card">
+                <div class="project-image-box">
+                  <img src="/Mythos_core.png" alt="Mythos Core" class="project-image">
+                </div>
+                <div class="project-info">
+                  <h3 class="project-name">MYTHOS CORE</h3>
+                  <p class="project-desc">A custom Minecraft plugin that adds unique powers to the server.</p>
+                  <div class="project-tech">
+                    <span>System</span>
+                    <span>Core</span>
+                  </div>
+                  <div class="project-action">
+                    <button onclick="window.showNotification('Not for everyone. Contact Superior.')" class="project-btn">
+                      <span>Visit</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Project 3 -->
+              <div class="project-card">
+                <div class="project-image-box">
+                  <div class="project-placeholder-bg p-bg-3"></div>
+                </div>
+                <div class="project-info">
+                  <h3 class="project-name">CUSTOM WEBSITES</h3>
+                  <p class="project-desc">Tell me what type of website you want, and I will build it from scratch.</p>
+                  <div class="project-tech">
+                    <span>Design</span>
+                    <span>Web</span>
+                  </div>
+                  <div class="project-action">
+                    <button onclick="window.showNotification('Contact Superior.')" class="project-btn">
+                      <span>Visit</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+            
+            <!-- Discord Communities -->
+            <div class="communities-wrapper" style="margin-top: 80px; width: 100%; display: flex; flex-direction: column; gap: 30px; align-items: center;">
+              
+              <!-- Khwabon -->
+              <div class="community-banner banner-khwabon">
+                <div class="banner-bg"></div>
+                <div class="banner-content">
+                  <div class="banner-info">
+                    <h3 class="banner-title">Khwabon</h3>
+                    <span class="banner-role">Co-Owner</span>
+                    <span class="banner-members">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                      1500+ Members
+                    </span>
+                  </div>
+                  <a href="https://discord.gg/NCtAM7ajCy" target="_blank" class="banner-btn">Join Server</a>
+                </div>
+              </div>
+              
+              <!-- Mellow Cafe -->
+              <div class="community-banner banner-mellow">
+                <div class="banner-bg"></div>
+                <div class="banner-content">
+                  <div class="banner-info">
+                    <h3 class="banner-title">Mellow Cafe</h3>
+                    <span class="banner-role">Owner</span>
+                    <span class="banner-members">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                      750+ Members
+                    </span>
+                  </div>
+                  <a href="https://discord.gg/YdRZhJTMmV" target="_blank" class="banner-btn">Join Server</a>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div id="contact" class="contact-section">
+          <div class="contact-container">
+            <h2 class="section-title">GET IN TOUCH</h2>
+            
+            <div class="bento-contact-grid">
+              
+              <!-- GitHub Box (Horizontal 2x1) -->
+              <a href="https://github.com/Superior336" target="_blank" class="bento-item bento-horizontal group-github">
+                <div class="bento-bg"></div>
+                <div class="bento-content row-layout">
+                  <div class="bento-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                  </div>
+                  <div class="bento-text">
+                    <span class="bento-label">Code & Projects</span>
+                    <span class="bento-title">@Superior336</span>
+                  </div>
+                </div>
+              </a>
+
+              <!-- Discord Box (Small 1x1) -->
+              <a href="#" onclick="navigator.clipboard.writeText('ge2x'); window.showNotification('Discord username copied!'); return false;" class="bento-item bento-small group-discord">
+                <div class="bento-bg"></div>
+                <div class="bento-content center-layout" style="gap: 12px;">
+                  <div class="bento-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                    <span class="bento-title-small">Discord</span>
+                    <span style="font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 500;">@ge2x</span>
+                  </div>
+                </div>
+              </a>
+
+              <!-- Instagram Box (Small 1x1) -->
+              <a href="https://www.instagram.com/superior_huu/" target="_blank" class="bento-item bento-small group-instagram">
+                <div class="bento-bg"></div>
+                <div class="bento-content center-layout" style="gap: 12px;">
+                  <div class="bento-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                    <span class="bento-title-small">Instagram</span>
+                    <span style="font-size: 0.85rem; color: rgba(255,255,255,0.5); font-weight: 500;">@superior_huu</span>
+                  </div>
+                </div>
+              </a>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+          <div class="footer-content">
+            <p>&copy; 2026 Superior. All rights reserved.</p>
+            <div class="footer-links">
+              <a href="#">Privacy Policy</a>
+              <a href="#">Terms of Service</a>
+            </div>
+          </div>
+        </footer>
+
+      </div>
+    </div>
+
+    <div id="notification-container"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
