@@ -459,3 +459,46 @@ window.showNotification = (message) => {
         });
     }, 3000);
 };
+
+// ============================================
+// Premium Sale Widget Logic
+// ============================================
+function initSaleWidget() {
+    const saleWidget = document.querySelector('.premium-sale-widget');
+    const collapsedBtn = document.querySelector('.sale-widget-collapsed');
+    const closeBtn = document.querySelector('.sale-widget-close');
+    const makeOfferBtn = document.getElementById('make-offer-btn');
+    const saleInstructions = document.getElementById('sale-instructions');
+
+    if (saleWidget && collapsedBtn && closeBtn) {
+        collapsedBtn.addEventListener('click', () => {
+            saleWidget.classList.add('active');
+        });
+
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            saleWidget.classList.remove('active');
+            if (saleInstructions) saleInstructions.classList.remove('show');
+        });
+        
+        // Close when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!saleWidget.contains(e.target)) {
+                saleWidget.classList.remove('active');
+                if (saleInstructions) saleInstructions.classList.remove('show');
+            }
+        });
+    }
+
+    if (makeOfferBtn && saleInstructions) {
+        makeOfferBtn.addEventListener('click', () => {
+            saleInstructions.classList.toggle('show');
+        });
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSaleWidget);
+} else {
+    initSaleWidget();
+}
