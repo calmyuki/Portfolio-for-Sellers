@@ -2,6 +2,18 @@ import './style.css';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+// ============================================
+// Texture Preloading — load ALL textures first to prevent black sword flash
+// ============================================
+function loadTextureAsync(loader, url) {
+    return new Promise((resolve, reject) => {
+        loader.load(url, resolve, undefined, reject);
+    });
+}
 
 // ============================================
 // DOM References
@@ -24,8 +36,10 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25)); // Lowered for massive performance boost
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
-// shadowMap removed since shadow is removed
 bgCanvasContainer.appendChild(renderer.domElement);
+
+// Keep renderer from burning GPU while nothing is visible
+renderer.setAnimationLoop(null);
 
 const clock = new THREE.Clock();
 
@@ -118,26 +132,193 @@ const heroActions = document.querySelector('.hero-actions');
 
 gsap.set([heroBadge, titleLines, heroRoles, heroSubtitle, heroActions], { y: 30, opacity: 0 });
 
-// Katana Textures
-const baseColorMap = textureLoader.load('/model/BaseColor.png');
-baseColorMap.colorSpace = THREE.SRGBColorSpace;
-const metallicMap = textureLoader.load('/model/Metallic.png');
-const normalMap = textureLoader.load('/model/Normal.png');
-const roughnessMap = textureLoader.load('/model/Roughness.png');
+// ============================================
+// Web Audio API Synthesizer (No external assets needed)
+// ============================================
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioContext();
+let isSoundEnabled = true;
 
-const katanaMaterial = new THREE.MeshStandardMaterial({
-    map: baseColorMap,
-    metalnessMap: metallicMap,
-    normalMap: normalMap,
-    roughnessMap: roughnessMap,
-    metalness: 1.0,
-    roughness: 0.15,
-    envMap: katanaEnvMap,
-    envMapIntensity: 1.5 
+const soundToggleBtn = document.getElementById('sound-toggle');
+const soundIconOn = document.querySelector('.sound-icon-on');
+const soundIconOff = document.querySelector('.sound-icon-off');
+
+if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', () => {
+        isSoundEnabled = !isSoundEnabled;
+        if (isSoundEnabled) {
+            soundIconOn.style.display = 'block';
+            soundIconOff.style.display = 'none';
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            playHoverSound(); // feedback
+        } else {
+            soundIconOn.style.display = 'none';
+            soundIconOff.style.display = 'block';
+        }
+    });
+}
+
+function playHoverSound() {
+    if (!isSoundEnabled || audioCtx.state === 'suspended') return;
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+    gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
+}
+
+// ============================================
+// Custom Cursor Logic
+// ============================================
+const cursorDot = document.querySelector('.custom-cursor-dot');
+const cursorRing = document.querySelector('.custom-cursor-ring');
+let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+let ringPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    // Dot follows instantly
+    gsap.set(cursorDot, { x: mouse.x, y: mouse.y });
+    // Resume audio context on first user interaction if suspended (browser policy)
+    if (audioCtx.state === 'suspended') audioCtx.resume();
 });
 
-// Start Loading the Katana immediately
-loadKatana();
+// Ring follows with GSAP ticker for smooth trailing
+gsap.ticker.add(() => {
+    ringPos.x += (mouse.x - ringPos.x) * 0.15;
+    ringPos.y += (mouse.y - ringPos.y) * 0.15;
+    gsap.set(cursorRing, { x: ringPos.x, y: ringPos.y });
+});
+
+// Cursor Hover States
+const hoverElements = document.querySelectorAll('a, button, .nav-logo, .nav-cat-btn, .project-card, .community-banner, .sound-toggle');
+hoverElements.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+        cursorRing.classList.add('hover');
+        playHoverSound();
+    });
+    el.addEventListener('mouseleave', () => {
+        cursorRing.classList.remove('hover');
+    });
+});
+
+// ============================================
+// Magnetic Buttons
+// ============================================
+const magneticElements = document.querySelectorAll('.nav-item a, .nav-logo, .primary-btn, .project-btn, .nav-cat-btn');
+
+magneticElements.forEach(elem => {
+    elem.addEventListener('mousemove', (e) => {
+        const rect = elem.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const distanceX = e.clientX - centerX;
+        const distanceY = e.clientY - centerY;
+        
+        // Pull strength (0.3 = 30% of distance from center)
+        const pullX = distanceX * 0.3;
+        const pullY = distanceY * 0.3;
+        
+        gsap.to(elem, {
+            x: pullX,
+            y: pullY,
+            duration: 0.4,
+            ease: "power2.out"
+        });
+    });
+
+    elem.addEventListener('mouseleave', () => {
+        gsap.to(elem, {
+            x: 0,
+            y: 0,
+            duration: 0.8,
+            ease: "elastic.out(1, 0.3)"
+        });
+    });
+});
+
+// ============================================
+// 3D Card Tilt Effect
+// ============================================
+function apply3DTilt(elements) {
+    elements.forEach(el => {
+        el.addEventListener('mousemove', (e) => {
+            const rect = el.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -10; // Max 10 deg tilt
+            const rotateY = ((x - centerX) / centerX) * 10;
+            
+            gsap.to(el, {
+                rotateX: rotateX,
+                rotateY: rotateY,
+                transformPerspective: 1000,
+                duration: 0.4,
+                ease: "power2.out"
+            });
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            gsap.to(el, {
+                rotateX: 0,
+                rotateY: 0,
+                duration: 0.6,
+                ease: "elastic.out(1, 0.3)"
+            });
+        });
+    });
+}
+// Apply to project cards and bento items once they are loaded
+setTimeout(() => {
+    apply3DTilt(document.querySelectorAll('.project-card, .bento-item, .community-banner'));
+}, 1000);
+
+
+// ============================================
+// Preload ALL textures before creating the material
+// This prevents the sword from appearing black while textures stream in
+// ============================================
+let katanaMaterial = null;
+
+async function preloadAndStart() {
+    // Load all textures in parallel
+    const [baseColorMap, metallicMap, normalMap, roughnessMap] = await Promise.all([
+        loadTextureAsync(textureLoader, '/model/BaseColor.png'),
+        loadTextureAsync(textureLoader, '/model/Metallic.png'),
+        loadTextureAsync(textureLoader, '/model/Normal.png'),
+        loadTextureAsync(textureLoader, '/model/Roughness.png'),
+    ]);
+
+    baseColorMap.colorSpace = THREE.SRGBColorSpace;
+
+    // Create material only AFTER all textures are fully loaded
+    katanaMaterial = new THREE.MeshStandardMaterial({
+        map: baseColorMap,
+        metalnessMap: metallicMap,
+        normalMap: normalMap,
+        roughnessMap: roughnessMap,
+        metalness: 1.0,
+        roughness: 0.15,
+        envMap: katanaEnvMap,
+        envMapIntensity: 1.5
+    });
+
+    // Now start rendering and load the katana model
+    animate();
+    loadKatana();
+}
+
+// Kick off the preload pipeline
+preloadAndStart();
 
 function loadKatana() {
     fbxLoader.load(
@@ -164,6 +345,10 @@ function loadKatana() {
             const maxDim = Math.max(size.x, size.y, size.z);
             const isMobile = window.innerWidth <= 768;
             const sliceScale = isMobile ? 12 / maxDim : 18 / maxDim;
+            
+            // Glint light attached to the sword for the Razor-Edge effect
+            const glintLight = new THREE.PointLight(0xffffff, 0, maxDim * 2);
+            innerGroup.add(glintLight);
             
             // Start it slightly smaller so it can zoom in during reveal
             katanaPivot.scale.setScalar(5 / maxDim);
@@ -241,6 +426,19 @@ function loadKatana() {
                 ease: "expo.out",
                 onComplete: () => {
                     currentPhase = 'idle';
+                    
+                    // Start Razor-Edge Glint Animation Loop
+                    // Blade lies roughly along the local Y axis in this FBX
+                    const glintTl = gsap.timeline({ repeat: -1, repeatDelay: 6 });
+                    glintTl.fromTo(glintLight.position, 
+                        { y: -size.y / 2, x: 0, z: 0 }, 
+                        { y: size.y / 2, x: 0, z: 0, duration: 1.5, ease: "power2.inOut" }
+                    );
+                    glintTl.fromTo(glintLight, 
+                        { intensity: 0 }, 
+                        { intensity: 50, duration: 0.75, yoyo: true, repeat: 1, ease: "power2.inOut" }, 
+                        "<" // Start at the same time as position animation
+                    );
                 }
             }, revealTime);
 
@@ -281,7 +479,7 @@ function loadKatana() {
 }
 
 // ============================================
-// Render Loop
+// Render Loop (started only after textures are preloaded)
 // ============================================
 function animate() {
     requestAnimationFrame(animate);
@@ -293,7 +491,6 @@ function animate() {
 
     renderer.render(scene, camera);
 }
-animate();
 
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -459,3 +656,44 @@ window.showNotification = (message) => {
         });
     }, 3000);
 };
+
+// ============================================
+// Dynamic Scroll Colors
+// ============================================
+// Set up GSAP to watch the scrolling .app-content container
+ScrollTrigger.defaults({
+    scroller: ".app-content"
+});
+
+// 1. About Section (Subtle Ice Blue)
+gsap.to(".bg-about", {
+    opacity: 1,
+    scrollTrigger: {
+        trigger: "#about",
+        start: "top center",
+        end: "bottom center",
+        scrub: 1
+    }
+});
+
+// 2. Projects Section (Subtle Dark Crimson)
+gsap.to(".bg-projects", {
+    opacity: 1,
+    scrollTrigger: {
+        trigger: "#projects",
+        start: "top center",
+        end: "bottom center",
+        scrub: 1
+    }
+});
+
+// 3. Contact Section (Dark Purple)
+gsap.to(".bg-contact", {
+    opacity: 1,
+    scrollTrigger: {
+        trigger: "#contact",
+        start: "top center",
+        end: "bottom center",
+        scrub: 1
+    }
+});

@@ -7,10 +7,7 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: 
-    radial-gradient(circle farthest-corner at top left, #ffffff 0%, #333333 30%, transparent 70%) fixed,
-    radial-gradient(circle farthest-corner at bottom right, #ffffff 0%, #333333 30%, transparent 70%) fixed,
-    #000000;
+  background-color: #000;
   color: #fff;
   font-family: 'Space Grotesk', sans-serif;
   overflow: hidden; /* No native scrollbars */
@@ -18,10 +15,130 @@ html, body {
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+  cursor: none; /* Hide default cursor */
+}
+
+/* Hide default cursor on interactive elements too */
+a, button, .nav-logo, .nav-cat-btn, .project-card, .community-banner {
+  cursor: none !important;
 }
 
 img, svg, a {
   -webkit-user-drag: none;
+}
+
+/* ============================================
+   CUSTOM CURSOR
+   ============================================ */
+.custom-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10001;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px #fff;
+  will-change: transform;
+}
+
+.custom-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, border-color 0.3s, background 0.3s;
+  will-change: transform, width, height;
+}
+
+.custom-cursor-ring.hover {
+  width: 60px;
+  height: 60px;
+  border-color: #ff3366;
+  background: rgba(255, 51, 102, 0.1);
+  box-shadow: 0 0 20px rgba(255, 51, 102, 0.2);
+}
+
+/* ============================================
+   SOUND TOGGLE
+   ============================================ */
+.sound-toggle {
+  position: fixed;
+  bottom: 30px;
+  left: 30px;
+  width: 50px;
+  height: 50px;
+  background: rgba(20, 20, 20, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  cursor: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.3s ease;
+  color: #fff;
+}
+
+.sound-toggle:hover {
+  transform: scale(1.1);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================
+   FIXED BACKGROUND LAYERS (Hardware Accelerated)
+   ============================================ */
+.bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.bg-base {
+  background: 
+    radial-gradient(circle farthest-corner at top left, #ffffff 0%, #333333 30%, transparent 70%),
+    radial-gradient(circle farthest-corner at bottom right, #ffffff 0%, #333333 30%, transparent 70%),
+    #000000;
+  opacity: 1; /* Default visible layer */
+}
+
+.bg-about {
+  background: 
+    radial-gradient(circle farthest-corner at top left, #1a2a3a 0%, #0f1f2f 30%, transparent 70%),
+    radial-gradient(circle farthest-corner at bottom right, #0f1f2f 0%, #050a10 30%, transparent 70%),
+    #050a10;
+}
+
+.bg-projects {
+  background: 
+    radial-gradient(circle farthest-corner at top left, #2a1015 0%, #1f0510 30%, transparent 70%),
+    radial-gradient(circle farthest-corner at bottom right, #1f0510 0%, #0a0005 30%, transparent 70%),
+    #0a0005;
+}
+
+.bg-contact {
+  background: 
+    radial-gradient(circle farthest-corner at top left, #1a0b2e 0%, #10051f 30%, transparent 70%),
+    radial-gradient(circle farthest-corner at bottom right, #10051f 0%, #0a0014 30%, transparent 70%),
+    #0a0014;
 }
 
 /* ============================================
@@ -47,6 +164,9 @@ img, svg, a {
   /* Reduced opacity so text is readable */
   opacity: 0.8;
   pointer-events: none;
+  /* GPU layer for Three.js canvas to prevent compositing jank */
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 .app-content {
@@ -90,6 +210,8 @@ img, svg, a {
   box-shadow: 
     0 20px 40px -10px rgba(0, 0, 0, 0.8),
     0 0 20px rgba(255, 255, 255, 0.05);
+  /* GPU acceleration for bounce-in animation */
+  will-change: transform, opacity, width;
 }
 
 /* Base Glass layer */
@@ -686,6 +808,11 @@ img, svg, a {
   background: #0a0a0a;
   position: relative;
   overflow: hidden;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
 }
 
 .project-placeholder-bg {
