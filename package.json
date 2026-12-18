@@ -1,6 +1,8 @@
 {
-  "name": "app",
-  "version": "0.0.0",
+  "name": "portfolio-for-sellers",
+  "version": "1.0.0",
+  "description": "3D interactive portfolio for a Discord seller offering Nitro, server boosts, and aged accounts.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
