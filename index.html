@@ -4,8 +4,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>Asura</title>
-  <meta name="description" content="Seller">
+  <meta name="description" content="Asura — Trusted provider for Discord Nitro, instant Server Boosts, and aged Discord accounts.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -15,27 +17,6 @@
   <link rel="preload" href="/model/Normal.png" as="image">
   <link rel="preload" href="/model/Roughness.png" as="image">
   <link rel="preload" href="/model/Metallic.png" as="image">
-  <script>
-    // --- Frontend Security Measures ---
-
-    // 1. Disable Right Click
-    document.addEventListener('contextmenu', event => event.preventDefault());
-
-    // 2. Disable Keyboard Shortcuts (F12, Ctrl+Shift+I, Ctrl+U, etc.)
-    document.addEventListener('keydown', (e) => {
-      if (
-        e.key === 'F12' ||
-        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
-        (e.ctrlKey && e.key === 'U') ||
-        (e.metaKey && e.altKey && (e.key === 'i' || e.key === 'j' || e.key === 'u'))
-      ) {
-        e.preventDefault();
-        return false;
-      }
-    });
-
-    // DevTools Trap removed as it causes Vite HMR to disconnect and force reloads.
-  </script>
 </head>
 
 <body>
@@ -197,7 +178,7 @@
                   <span>Premium</span>
                 </div>
                 <div class="project-action">
-                  <a href="https://discord.com" target="_blank" class="project-btn">
+                  <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="project-btn">
                     <span>Visit</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                       stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
@@ -219,7 +200,7 @@
                   <span>Level 3</span>
                 </div>
                 <div class="project-action">
-                  <button onclick="window.showNotification('Contact Asura for pricing.')" class="project-btn">
+                  <button type="button" data-notify="Contact Asura for pricing." class="project-btn">
                     <span>Visit</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                       stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
@@ -241,7 +222,7 @@
                   <span>Accounts</span>
                 </div>
                 <div class="project-action">
-                  <button onclick="window.showNotification('Contact Asura to purchase.')" class="project-btn">
+                  <button type="button" data-notify="Contact Asura to purchase." class="project-btn">
                     <span>Visit</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                       stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
@@ -277,7 +258,7 @@
                     1500+ Members
                   </span>
                 </div>
-                <a href="https://discord.gg/NCtAM7ajCy" target="_blank" class="banner-btn">Join Server</a>
+                <a href="https://discord.gg/NCtAM7ajCy" target="_blank" rel="noopener noreferrer" class="banner-btn">Join Server</a>
               </div>
             </div>
 
@@ -299,7 +280,7 @@
                     750+ Members
                   </span>
                 </div>
-                <a href="https://discord.gg/YdRZhJTMmV" target="_blank" class="banner-btn">Join Server</a>
+                <a href="https://discord.gg/YdRZhJTMmV" target="_blank" rel="noopener noreferrer" class="banner-btn">Join Server</a>
               </div>
             </div>
 
@@ -316,7 +297,7 @@
           <div class="bento-contact-grid">
 
             <!-- Discord Server Box (Horizontal 2x1) -->
-            <a href="https://discord.gg/6VQJ9Mpv3r" target="_blank" class="bento-item bento-horizontal group-github">
+            <a href="https://discord.gg/6VQJ9Mpv3r" target="_blank" rel="noopener noreferrer" class="bento-item bento-horizontal group-github">
               <div class="bento-bg"></div>
               <div class="bento-content row-layout">
                 <div class="bento-icon-box">
@@ -334,7 +315,8 @@
 
             <!-- Discord Box (Small 1x1) -->
             <a href="#"
-              onclick="navigator.clipboard.writeText('y62k'); window.showNotification('Discord username copied!'); return false;"
+              id="copy-discord-btn"
+              data-copy="y62k"
               class="bento-item bento-small group-discord">
               <div class="bento-bg"></div>
               <div class="bento-content center-layout" style="gap: 12px;">
@@ -352,7 +334,7 @@
             </a>
 
             <!-- Instagram Box (Small 1x1) -->
-            <a href="https://www.instagram.com/asuraisdead_/" target="_blank"
+            <a href="https://www.instagram.com/asuraisdead_/" target="_blank" rel="noopener noreferrer"
               class="bento-item bento-small group-instagram">
               <div class="bento-bg"></div>
               <div class="bento-content center-layout" style="gap: 12px;">

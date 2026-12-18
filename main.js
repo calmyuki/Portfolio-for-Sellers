@@ -136,7 +136,14 @@ gsap.set([heroBadge, titleLines, heroRoles, heroSubtitle, heroActions], { y: 30,
 // Web Audio API Synthesizer (No external assets needed)
 // ============================================
 const AudioContext = window.AudioContext || window.webkitAudioContext;
-const audioCtx = new AudioContext();
+let audioCtx = null;
+try {
+    if (AudioContext) {
+        audioCtx = new AudioContext();
+    }
+} catch {
+    audioCtx = null;
+}
 let isSoundEnabled = true;
 
 const soundToggleBtn = document.getElementById('sound-toggle');
@@ -149,7 +156,7 @@ if (soundToggleBtn) {
         if (isSoundEnabled) {
             soundIconOn.style.display = 'block';
             soundIconOff.style.display = 'none';
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
             playHoverSound(); // feedback
         } else {
             soundIconOn.style.display = 'none';
@@ -159,7 +166,7 @@ if (soundToggleBtn) {
 }
 
 function playHoverSound() {
-    if (!isSoundEnabled || audioCtx.state === 'suspended') return;
+    if (!isSoundEnabled || !audioCtx || audioCtx.state === 'suspended') return;
     const osc = audioCtx.createOscillator();
     const gainNode = audioCtx.createGain();
     osc.type = 'sine';
@@ -187,7 +194,7 @@ window.addEventListener('mousemove', (e) => {
     // Dot follows instantly
     gsap.set(cursorDot, { x: mouse.x, y: mouse.y });
     // Resume audio context on first user interaction if suspended (browser policy)
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 });
 
 // Ring follows with GSAP ticker for smooth trailing
@@ -318,7 +325,9 @@ async function preloadAndStart() {
 }
 
 // Kick off the preload pipeline
-preloadAndStart();
+preloadAndStart().catch((err) => {
+    console.error('Failed to preload 3D assets:', err);
+});
 
 function loadKatana() {
     fbxLoader.load(
@@ -602,15 +611,17 @@ if (navHome && navAbout && navShowcase) {
 // ============================================
 // Custom Notification Toast System
 // ============================================
-window.showNotification = (message) => {
+function showNotification(message) {
     const container = document.getElementById('notification-container');
     if (!container) return;
+
+    const safeMessage = String(message ?? '');
 
     // Spam prevention: Check if a toast with this message is already showing
     const existingToasts = container.querySelectorAll('.custom-toast');
     for (let t of existingToasts) {
         const msgEl = t.querySelector('.toast-message');
-        if (msgEl && msgEl.innerText === message) {
+        if (msgEl && msgEl.textContent === safeMessage) {
             // Already showing this message, just give it a little shake
             t.classList.remove('shake');
             void t.offsetWidth; // trigger reflow to restart animation
@@ -630,13 +641,17 @@ window.showNotification = (message) => {
 
     const toast = document.createElement('div');
     toast.className = 'custom-toast';
-    
-    toast.innerHTML = `
-        <div class="toast-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-        </div>
-        <div class="toast-message">${message}</div>
-    `;
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'toast-icon';
+    iconWrap.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+
+    const msgWrap = document.createElement('div');
+    msgWrap.className = 'toast-message';
+    msgWrap.textContent = safeMessage;
+
+    toast.appendChild(iconWrap);
+    toast.appendChild(msgWrap);
 
     container.appendChild(toast);
 
@@ -655,7 +670,29 @@ window.showNotification = (message) => {
             }
         });
     }, 3000);
-};
+}
+
+window.showNotification = showNotification;
+
+document.querySelectorAll('[data-notify]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        showNotification(btn.getAttribute('data-notify'));
+    });
+});
+
+const copyDiscordBtn = document.getElementById('copy-discord-btn');
+if (copyDiscordBtn) {
+    copyDiscordBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const handle = copyDiscordBtn.getAttribute('data-copy') || 'y62k';
+        try {
+            await navigator.clipboard.writeText(handle);
+            showNotification('Discord username copied!');
+        } catch {
+            showNotification(`Discord username: @${handle}`);
+        }
+    });
+}
 
 // ============================================
 // Dynamic Scroll Colors
